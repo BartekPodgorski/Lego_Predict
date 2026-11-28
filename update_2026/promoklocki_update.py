@@ -1,7 +1,6 @@
 """Re-download the REAL price history from promoklocki.pl up to today.
 
-What the price is (checked on the site, November 2026): for each month (until
-Oct 2025) and each week (from Nov 2025) the page lists "Najniższa cena" = the
+For each published month or week, the page lists "Najniższa cena" = the
 LOWEST offer for a NEW set among the shops promoklocki tracks (LEGO.com, Allegro,
 Empik Marketplace, Klockowo, foreign shops such as Rozetka ...). Amazon prices and
 offers that need a discount code are excluded by the site. It is a price at which
@@ -12,13 +11,13 @@ the history page and saves every row of that table. Nothing is interpolated:
   * a period without offers (empty price) is not saved,
   * a page without the history table is logged as 'parse_failed'.
 
-Outputs (in update_2026/data/):
+Outputs (in data/work/prototypes/):
   promoklocki_history.csv  url, set_no, period_type (month/week), period_start,
                            lowest_price_pln, catalog_price_pln
-  promoklocki_status.csv   one line per page: http status, number of rows,
+  promoklocki_history_status.csv   one line per page: http status, number of rows,
                            first/last period, catalog price, scrape time (UTC)
 
-The script is resumable: pages already listed in promoklocki_status.csv are
+The script is resumable: pages already listed in promoklocki_history_status.csv are
 skipped, so you can stop it (Ctrl+C) and start again.
 
 Usage:
@@ -40,8 +39,8 @@ from bs4 import BeautifulSoup
 
 from common import OUT, load_sets
 
-DAILY = OUT / "promoklocki_history.csv"
-STATUS = OUT / "promoklocki_status.csv"
+HISTORY = OUT / "promoklocki_history.csv"
+STATUS = OUT / "promoklocki_history_status.csv"
 STATUS_COLS = ["url", "set_no", "http_status", "result", "n_points", "first_date",
                "last_date", "pl_rrp_label", "pl_rrp", "scraped_at_utc"]
 
@@ -87,12 +86,12 @@ def parse_period(label):
 def parse_history(html):
     """Full price history from the table 'Data | Najniższa cena | Najniższa w historii | Cena katalogowa'.
 
-    Page layout as checked in November 2026: one row per MONTH up to Oct 2025, then one row
-    per WEEK. 'Najniższa cena' = the lowest offer in that month/week across the shops tracked
+    The table may contain rows for months and weeks. 'Najniższa cena' is the lowest
+    offer in the stated period across the shops tracked
     by promoklocki (the site says Amazon prices and offers needing a discount code are excluded).
     Returns [(period_type, period_start 'YYYY-MM-DD', lowest_price, catalog_price)].
     """
-    soup = BeautifulSoup(html, "lxml")
+    soup = BeautifulSoup(html, "html.parser")
     for table in soup.find_all("table"):
         head = [th.get_text(strip=True).lower() for th in table.find_all("th")]
         if "najniższa cena" not in head or "cena katalogowa" not in head:
@@ -107,13 +106,13 @@ def parse_history(html):
             low = _price(cells[i_low])
             if ptype and low:                       # no price = no offers, not saved
                 out.append((ptype, start, low, _price(cells[i_cat])))
-        return out
+        return sorted(out, key=lambda point: point[1])
     return []
 
 
 def parse_rrp(html):
     """Official LEGO price shown on the page as 'Cena katalogowa' (fact box at the top)."""
-    soup = BeautifulSoup(html, "lxml")
+    soup = BeautifulSoup(html, "html.parser")
     for lab in soup.select(".fact-label"):
         if "cena katalogowa" in lab.get_text(strip=True).lower():
             val = lab.find_next_sibling(class_="fact-value") or lab.find_next(class_="fact-value")
@@ -167,11 +166,11 @@ def main():
     print(f"{len(done)} pages already done, {len(todo)} to go "
           f"(~{len(todo) * (args.delay + 1) / 3600:.1f} h)")
 
-    new_daily, new_status = not DAILY.exists(), not STATUS.exists()
-    with open(DAILY, "a", newline="", encoding="utf-8") as fd, \
+    new_history, new_status = not HISTORY.exists(), not STATUS.exists()
+    with open(HISTORY, "a", newline="", encoding="utf-8") as fd, \
          open(STATUS, "a", newline="", encoding="utf-8") as fs:
         wd, ws = csv.writer(fd), csv.DictWriter(fs, fieldnames=STATUS_COLS)
-        if new_daily:
+        if new_history:
             wd.writerow(["url", "set_no", "period_type", "period_start", "lowest_price_pln", "catalog_price_pln"])
         if new_status:
             ws.writeheader()
@@ -210,7 +209,7 @@ def main():
             consecutive_fail = consecutive_fail + 1 if result in ("http_error", "parse_failed") else 0
             if consecutive_fail >= 15:
                 sys.exit("15 failures in a row: the site may block us or its layout changed. "
-                         "Stopping. Check promoklocki_status.csv and the page in a browser.")
+                         "Stopping. Check promoklocki_history_status.csv and the page in a browser.")
             time.sleep(args.delay + random.uniform(0, 1))
 
     print("Done.")

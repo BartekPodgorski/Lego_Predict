@@ -8,9 +8,9 @@ from pathlib import Path
 
 import pandas as pd
 
-ROOT = Path(__file__).resolve().parent.parent      # repository root
-OUT = Path(__file__).resolve().parent / "data"     # where new files are written
-OUT.mkdir(exist_ok=True)
+DATA = Path(__file__).resolve().parents[1] / "data"
+OUT = DATA / "work" / "prototypes"
+OUT.mkdir(parents=True, exist_ok=True)
 
 _PRICE_RE = re.compile(r"^\s*(\d+(?:[.,]\d{1,2})?)\s*$")
 
@@ -40,7 +40,7 @@ def retired_date(row):
 
 def load_sets():
     """One row per set from the original Brickset + promoklocki link table."""
-    df = pd.read_excel(ROOT / "lego_retail_price.xlsx")
+    df = pd.read_excel(DATA / "original" / "lego_retail_price.xlsx")
     df["set_no"] = df["number"].astype(str) + "-" + df["numberVariant"].astype(int).astype(str)
     df["pl_rrp_old"] = df["PL_retailPrice"].map(parse_old_pl_rrp)
     rd = df.apply(retired_date, axis=1, result_type="expand")

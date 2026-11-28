@@ -2,7 +2,7 @@
 
 Input : the original lego_retail_price.xlsx and the files written by
         promoklocki_update.py / bricklink_prices.py (any of them may be missing).
-Output: update_2026/data/lego_2026_merged.csv, one row per set.
+Output: data/work/prototypes/lego_2026_merged.csv, one row per set.
 
 Only observed values are used. When a value is not observed (no offers in that
 month, no BrickLink sales, no retail price) the cell stays empty (NaN).
@@ -14,9 +14,9 @@ Columns added:
                     else the old value if it was a plain number, else empty
   pk_months         number of months with at least one offer
   pk_first_month, pk_last_month
-  pk_last_price     lowest offer (new set) in the last observed month, PLN
-  pk_price_y1/y2/y3 lowest offer in the calendar month exactly 1/2/3 years after
-                    retirement (empty if no offers in that month)
+  pk_last_price     published minimum in the last observed month, PLN
+  pk_price_y1/y2/y3 published minimum in the calendar month exactly 1/2/3 years after
+                    retirement (empty if that month is missing)
   growth_pk         pk_last_price / pl_rrp
   bl_avg_new        BrickLink average sold price, new, last 6 months (EUR, incl. VAT)
   bl_qty_new        number of units sold in those 6 months
@@ -35,42 +35,49 @@ KEEP = ["set_no", "number", "numberVariant", "name", "year", "theme", "themeGrou
 
 
 def promoklocki_features(sets):
-    hist_f, status_f = OUT / "promoklocki_history.csv", OUT / "promoklocki_status.csv"
-    if not hist_f.exists():
-        print("promoklocki_history.csv not found - skipping promoklocki columns")
+    history_file = OUT / "promoklocki_history.csv"
+    daily_file = OUT / "promoklocki_daily.csv"
+    if history_file.exists():
+        status_file = OUT / "promoklocki_history_status.csv"
+        history = pd.read_csv(history_file, parse_dates=["period_start"]).drop_duplicates(
+            ["url", "period_type", "period_start"]
+        )
+        catalog = history.sort_values("period_start").groupby("url")["catalog_price_pln"].last()
+        published = history.loc[history["period_type"].eq("month")].copy()
+        published["month"] = published["period_start"].dt.to_period("M")
+        monthly = published.groupby(["url", "month"])["lowest_price_pln"].min().rename("price")
+    elif daily_file.exists():
+        # Older downloads retain their original mean-of-daily-prices definition.
+        status_file = OUT / "promoklocki_status.csv"
+        catalog = pd.Series(dtype=float)
+        daily = pd.read_csv(daily_file, parse_dates=["date"]).drop_duplicates(["url", "date"])
+        daily["month"] = daily["date"].dt.to_period("M")
+        monthly = daily.groupby(["url", "month"])["price_pln"].mean().rename("price")
+    else:
+        print("No Promoklocki history found - skipping its columns")
         return pd.DataFrame(columns=["url_all_history"])
-    h = pd.read_csv(hist_f, parse_dates=["period_start"]).drop_duplicates(
-        ["url", "period_type", "period_start"])
-    h["month"] = h["period_start"].dt.to_period("M")
-    # The site gives the LOWEST offer per month (until Oct 2025) and per week (from Nov 2025).
-    # To keep one definition, a month = the lowest of its weekly lows (week assigned by start date).
-    monthly = h.groupby(["url", "month"]).agg(price=("lowest_price_pln", "min"),
-                                              catalog=("catalog_price_pln", "last")).reset_index()
 
-    feats = monthly.sort_values("month").groupby("url").agg(
+    feats = monthly.reset_index().sort_values("month").groupby("url").agg(
         pk_months=("price", "size"),
         pk_first_month=("month", "first"),
         pk_last_month=("month", "last"),
         pk_last_price=("price", "last"),
-        pk_catalog_last=("catalog", "last"),
     )
     # price exactly k years after retirement (same calendar month), observed values only
     ret = sets.dropna(subset=["retired_date"]).drop_duplicates("url_all_history") \
               .set_index("url_all_history")["retired_date"]
-    lookup = monthly.set_index(["url", "month"])["price"]
     for k in (1, 2, 3):
         vals = {}
         for url, d in ret.items():
-            vals[url] = lookup.get((url, (d + pd.DateOffset(years=k)).to_period("M")))
+            vals[url] = monthly.get((url, (d + pd.DateOffset(years=k)).to_period("M")))
         feats[f"pk_price_y{k}"] = pd.Series(vals)
 
-    if status_f.exists():
-        st = pd.read_csv(status_f).drop_duplicates("url", keep="last").set_index("url")
+    if not catalog.empty:
+        feats = feats.join(catalog.rename("pk_catalog_last"), how="outer")
+    if status_file.exists():
+        st = pd.read_csv(status_file).drop_duplicates("url", keep="last").set_index("url")
         feats = feats.join(st[["pl_rrp", "result"]].rename(
             columns={"pl_rrp": "pl_rrp_new", "result": "pk_result"}), how="outer")
-    if "pl_rrp_new" in feats:   # fact box first, catalog column of the table as a fallback
-        feats["pl_rrp_new"] = pd.to_numeric(feats["pl_rrp_new"], errors="coerce") \
-                                .fillna(feats["pk_catalog_last"])
     return feats.rename_axis("url_all_history").reset_index()
 
 
@@ -97,11 +104,13 @@ def main():
     df = df.merge(promoklocki_features(sets), on="url_all_history", how="left")
     df = df.merge(bricklink_features(), on="set_no", how="left")
 
-    new = pd.to_numeric(df.get("pl_rrp_new"), errors="coerce") if "pl_rrp_new" in df else None
-    df["pl_rrp"] = new.fillna(df["pl_rrp_old"]) if new is not None else df["pl_rrp_old"]
+    df["pl_rrp"] = df["pl_rrp_old"]
     df["pl_rrp_source"] = "old_plain_number"
-    if new is not None:
-        df.loc[new.notna(), "pl_rrp_source"] = "new_scrape_label"
+    for column, source in (("pk_catalog_last", "new_scrape_table"), ("pl_rrp_new", "new_scrape_label")):
+        if column in df:
+            observed = pd.to_numeric(df[column], errors="coerce")
+            df.loc[observed.notna(), "pl_rrp"] = observed.dropna()
+            df.loc[observed.notna(), "pl_rrp_source"] = source
     df.loc[df["pl_rrp"].isna(), "pl_rrp_source"] = ""
 
     if "pk_last_price" in df:
