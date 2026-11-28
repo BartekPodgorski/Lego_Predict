@@ -1,10 +1,18 @@
-# Data update to 2026 (promoklocki.pl + BrickLink)
+# Збір і підготовка даних
 
-Forked from [BartekPodgorski/Lego_Predict](https://github.com/BartekPodgorski/Lego_Predict)
-(data collection by Bartosz Podgórski and Wiktoria Szczepańska). Everything in this folder
-is our addition; the original files in the repository root are not modified.
+| Скрипт | Призначення |
+| --- | --- |
+| `collect_promoklocki_history.py` | Збирає дані публічних сторінок Promoklocki для побудови зрізу. |
+| `build_research_dataset.py` | Будує каталог, цінові ряди, таблиці кандидатів і маніфест із заданих входів. |
+| `validate_research_dataset.py` | Перевіряє зафіксований зріз і показує результати калібрування. |
 
-## What is collected — real data only
+Зафіксовані таблиці є в [`data/snapshots/2026-11-28/`](../data/snapshots/2026-11-28/). Для локальної збірки використовуйте `data/work/`. [Джерела й відтворення](RESEARCH_DATASET.md)
+
+## Попередні скрипти Promoklocki та BrickLink
+
+Нижче описано попередні скрипти, виходи яких записуються в `data/work/prototypes/`. Вони читають архівні XLSX з `data/original/`.
+
+### What is collected
 
 | Script | Source | What it saves |
 |---|---|---|
@@ -20,7 +28,7 @@ Rules the scripts follow:
 - the old `PL_retailPrice` is used only when it is a plain number: in ~2.9k rows the original scraper took
   a wrong table cell (another set's price). The new scraper looks for the retail price by its label.
 
-## How to run (on your own computer)
+### How to run (on your own computer)
 
 ```bash
 cd update_2026
@@ -54,6 +62,6 @@ Both downloaders are **resumable**: stop with Ctrl+C at any time and run the sam
 Keep the default delays (2.5–3.5 s for promoklocki, 1 s for BrickLink). Do not run several copies at once.
 BrickLink has a daily API call limit; if it is reached the script stops and you continue the next day.
 
-## Do not commit
+### Do not commit
 - API keys (they are read from environment variables, never written to files);
-- files over 100 MB (GitHub rejects them). The CSV outputs in `data/` should stay well below that.
+- generated CSV files in `data/work/`, which Git ignores.

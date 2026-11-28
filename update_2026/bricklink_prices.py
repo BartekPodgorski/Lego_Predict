@@ -17,7 +17,7 @@ Usage:
   python bricklink_prices.py --only-retired --min-year 2014   # same sets as promoklocki
   python bricklink_prices.py                          # all sets with a retail price
 
-Output (update_2026/data/bricklink_prices.csv), one line per set and query:
+Output (data/work/prototypes/bricklink_prices.csv), one line per set and query:
   set_no, guide_type, new_or_used, region, currency, vat, avg_price,
   qty_avg_price, min_price, max_price, unit_quantity, total_quantity,
   first_sale, last_sale, meta_code, meta_message, fetched_at_utc

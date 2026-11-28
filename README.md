@@ -1,25 +1,23 @@
-Hello Lego scientists ;)
+# The LEGO Investment Paradox
 
-Here is a bunch of inrotmation which can be useful for us during using these scipts.
+Командне дослідження цін наборів LEGO. У GitHub збережено перевірений зріз станом на **28 листопада 2026 року**: 25 032 набори в каталозі й 244 835 місячних цінових спостережень. Для 2 185 наборів доступний 36-місячний розрахунок. Вхідні таблиці, обробка й дослідження мають окремі папки.
 
-1. Brikcset login.
-   For using Brikset API you need to create free account and generate api token here:
-     https://brickset.com/tools/webservices/requestkey
-   Then update the variables in file "brickset_download.py" with your data:
-     apiKey = ''
-     username = ''
-     password = ''
-   Also useful can be the documentation about queries in Brickset:
-     https://brickset.com/tools/webservices/requestkey
-2. The order of running files to get similar files like ours:
-  2.1. brickset_download.py
-  2.2. status_download.py
-  2.3. links_download.py
-  2.4. retail_price_poland_add.py
-  2.5. history_price_add.py
-  2.6. data_processing.py
-3. Remember you can modify parameters in code like for example range of history prices (in default it is from 06.2018 to 06.2023)
+| Папка | Що тут зберігаємо |
+| --- | --- |
+| [`data/original/`](data/original/) | Оригінальні XLSX від авторів датасету. |
+| [`data/snapshots/2026-11-28/`](data/snapshots/2026-11-28/) | Зафіксовані таблиці, словник файлів, покриття і маніфест зрізу. |
+| `data/work/` | Локальні кеші, пробні вивантаження та проміжні результати. Папку ігнорує Git. |
+| [`update_2026/`](update_2026/) | Збір, побудова, перевірка даних і документація методології. |
+| [`research/`](research/) | Код, ноутбуки та висновки команди для кожної гіпотези. |
+| [`legacy/`](legacy/) | Оригінальні скрипти й інструкція авторів. |
 
-If you have any questions please write emails to:
-bartosz.tomasz.podgorski@gmail.com
-wiktoria.szczepanska.wsz@gmail.com
+## Почати роботу з даними
+
+Запустіть із кореня репозиторію в Python-середовищі.
+
+```bash
+python -m pip install -r update_2026/requirements.txt
+python update_2026/validate_research_dataset.py data/snapshots/2026-11-28
+```
+
+Для роботи над гіпотезами почніть із [інструкції команди](research/README.md). Опис джерел, формули та спосіб відтворення задокументовано в [методології датасету](update_2026/RESEARCH_DATASET.md). [ZIP того самого зрізу](https://github.com/stashnid/Lego_Predict/releases/tag/dataset-2026-11-28) містить зафіксовані входи для відтворення.

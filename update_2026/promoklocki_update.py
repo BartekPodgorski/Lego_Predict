@@ -6,7 +6,7 @@ chart contains. Nothing is interpolated or estimated:
   * a day without offers (null on the chart) is simply not saved,
   * a page that cannot be parsed is logged as 'parse_failed', not filled in.
 
-Outputs (in update_2026/data/):
+Outputs (in data/work/prototypes/):
   promoklocki_daily.csv   url, set_no, date, price_pln       (raw chart points)
   promoklocki_status.csv  one line per page: http status, number of points,
                           first/last date, retail price found, scrape time (UTC)

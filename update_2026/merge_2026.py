@@ -2,7 +2,7 @@
 
 Input : the original lego_retail_price.xlsx and the files written by
         promoklocki_update.py / bricklink_prices.py (any of them may be missing).
-Output: update_2026/data/lego_2026_merged.csv, one row per set.
+Output: data/work/prototypes/lego_2026_merged.csv, one row per set.
 
 Only observed values are used. When a value is not observed (no offers in that
 month, no BrickLink sales, no retail price) the cell stays empty (NaN).
