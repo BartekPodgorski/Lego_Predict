@@ -1,0 +1,96 @@
+{
+  "as_of": "2026-11-28",
+  "reference": "https://doi.org/10.34808/s25h-sx91",
+  "catalog_update_source": "https://rebrickable.com/downloads/",
+  "cpi_source": "https://publikacje.new.stat.gov.pl/portal-publikacje/miesieczne-wskazniki-cen-towarow-i-uslug-konsumpcyjnych-od-1982-r",
+  "legacy_catalog_sets": 19785,
+  "legacy_published_history_rows": 185996,
+  "reproduced_author_url_join_rows": 615864,
+  "legacy_zero_source_rows": 11701,
+  "legacy_url_month_groups": 162216,
+  "monthly_observation_status": {
+    "observed": 149134,
+    "no_positive_offer": 10985,
+    "ambiguous_or_unmatched_set": 2097
+  },
+  "catalog_sets": 25032,
+  "catalog_additions_by_release_year": {
+    "2023": 851,
+    "2024": 1307,
+    "2025": 1447,
+    "2026": 1642
+  },
+  "cpi_first_month": "1982-01",
+  "cpi_last_month": "2026-10",
+  "comparable_price_first_month": "2018-06",
+  "comparable_price_last_month": "2023-06",
+  "verified_comparable_post_2023_06_observations": 0,
+  "refresh_conflicting_daily_rows": 0,
+  "promoklocki_release_index_rows": 5585,
+  "promoklocki_release_index_pages": 143,
+  "promoklocki_release_index_offers": 5199,
+  "promoklocki_release_index_2026_offers": 549,
+  "research_candidates_with_retirement_proxy_2015_2023": 4004,
+  "research_candidate_status": {
+    "missing_verified_post_2023_price": 1372,
+    "missing_verified_archived_price": 1335,
+    "provisional_usable": 1071,
+    "missing_numeric_pl_rrp": 226
+  },
+  "research_usable_by_retirement_year": {
+    "2015": 90,
+    "2016": 201,
+    "2017": 230,
+    "2018": 252,
+    "2019": 232,
+    "2020": 66
+  },
+  "promoklocki_current_pages": {
+    "ok": 3113,
+    "no_verifiable_history": 23,
+    "http_404": 3
+  },
+  "promoklocki_current_chart_rows": 401048,
+  "promoklocki_current_observed_minima": 244835,
+  "promoklocki_current_observed_minima_after_2023_06": 103186,
+  "promoklocki_current_observed_minima_by_year": {
+    "2018": 11045,
+    "2019": 25111,
+    "2020": 28776,
+    "2021": 31372,
+    "2022": 30385,
+    "2023": 30129,
+    "2024": 30448,
+    "2025": 28467,
+    "2026": 29102
+  },
+  "promoklocki_current_last_month": "2026-11",
+  "promoklocki_current_targets_usable_by_retirement_year": {
+    "2015": 98,
+    "2016": 238,
+    "2017": 279,
+    "2018": 293,
+    "2019": 292,
+    "2020": 322,
+    "2021": 342,
+    "2022": 201,
+    "2023": 120
+  },
+  "promoklocki_current_targets_status": {
+    "provisional_usable": 2185,
+    "missing_verified_archived_price": 1007,
+    "missing_published_minimum": 453,
+    "missing_numeric_pl_rrp": 359
+  },
+  "input_sha256": {
+    "legacy_catalog": "853e605f8eb8d3fad6433c48a128d2b071ed9bb851db9fc02632834c69e6ce6a",
+    "legacy_history": "3fb7471eb63154eb3c6ec2bee1e369f03b6622f127be187b9962f07cdf9f0861",
+    "rebrickable_sets": "1b17ec18b59f95e139fa7fceb17496144b37cb1a3a963634a0e3d0faec46182e",
+    "rebrickable_themes": "f61526a67ea87cfc791603e41d5a5ca9b9a283a7eea76efe2a728a073bedeaf0",
+    "rebrickable_inventories": "202be02c59b11bb6cabf28d2baec8723d735c696cca08eeab1075acb8eb23d22",
+    "rebrickable_minifigs": "a47b531861674adb7f5984451f9082f14f8f6acfdad4f15d1f913e1b4bf3e186",
+    "gus_cpi": "99752239538712bee38937955f07a8c8bb8528ea1ea04f8c6c537a0828de2678",
+    "promoklocki_cache": "99c3ea83775d764dfe18fa4a86ab2aaef47a955225932c675586a52ecd3b048d",
+    "release_listings_csv": "1a26b96c6c2f62e7ff15320885d475292f47da6052ecea92536420de69d4a41e"
+  }
+}
