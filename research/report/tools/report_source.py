@@ -204,6 +204,28 @@ print(f"95% CI with themes [{lo:.1f}%; {hi:.1f}%], diff / SE = {diff / se_cl:.2f
 # %% [markdown]
 # The variance is almost 10 times larger once themes are respected, and the interval now easily covers zero. So licensed sets are **neither better nor clearly worse**.
 #
+# ### 5.3. Side question: does a typical set beat inflation?
+#
+# Here we test one sample against a fixed value: $H_0: \mu \leq 0$ vs. $H_1: \mu > 0$, where $\mu = E[g]$. The one-sample t-test uses $T = \bar{g} / (s/\sqrt{n}) \sim t_{n-1}$ under $H_0$ (at $\mu = 0$) and rejects if $T > t_{n-1,\,0.95}$. As checks we run the Wilcoxon signed-rank test ($g$ is nearly symmetric, skewness 0.16), the sign test ($S^+ \sim \text{Bin}(n, \frac{1}{2})$ under $H_0$) and again a bootstrap over whole themes. A separate random generator keeps the H2 numbers unchanged.
+
+# %%
+n_all, k_pos = len(g_all), int((g_all > 0).sum())
+r = stats.ttest_1samp(g_all, 0, alternative="greater")
+p_w = stats.wilcoxon(g_all, alternative="greater").pvalue
+p_s = stats.binomtest(k_pos, n_all, .5, alternative="greater").pvalue
+rng_inf = np.random.default_rng(1)
+draw = lambda: np.concatenate([idx[t] for t in rng_inf.choice(themes, len(themes))])
+boot_m = [g_all[draw()].mean() for _ in range(2000)]
+lo, hi = pct(np.percentile(boot_m, [2.5, 97.5]))
+print(f"t-test: T = {r.statistic:.2f}, p = {r.pvalue:.1e}; Wilcoxon p = {p_w:.1e}; "
+      f"sign test: {k_pos} of {n_all} above 0, p = {p_s:.1e}")
+m = g_all.mean()
+print(f"typical growth {pct(m):.1f}%, {pct(m / np.mean(hold)):.1f}% a year; "
+      f"95% CI with themes [{lo:.1f}%; {hi:.1f}%]")
+
+# %% [markdown]
+# All four reject $H_0$ (for the t-test $T = 15.7$; every p-value is below $10^{-30}$). A typical set gained 18.0% in real terms, about 3.8% a year, and even with themes as clusters the 95% interval runs from 11.3% to 25.3%. So sets do beat inflation, but slowly.
+#
 # ## 6. H2: can we pick the top 25%?
 #
 # ### 6.1. Labels, train/test and features
@@ -353,6 +375,18 @@ plt.tight_layout(); plt.show()
 #
 # **H2 is supported, but the effect is small.** A simple logistic model picks top sets better than chance (37.6% vs. 25.2%, $p \approx 2 \cdot 10^{-7}$), and this holds with themes as clusters. The useful signal is a low price per piece; licence and minifigures do not help. Still, six out of ten "buy" picks are not stars, and AUC is only 0.62.
 #
-# **Inflation.** A typical set bought at the list price gained about 18% in real terms by three years after retirement, only 3.8% a year, and 63% of sets beat inflation (table in Section 2). Our advice to a collector: do not pay extra for a licence, count the pieces you get for the money, and see LEGO as protection against inflation, not a way to get rich.
+# **Inflation.** A typical set bought at the list price gained about 18% in real terms by three years after retirement, only 3.8% a year, and 63% of sets beat inflation; all four tests in 5.3 agree. Our advice to a collector: do not pay extra for a licence, count the pieces you get for the money, and see LEGO as protection against inflation, not a way to get rich.
 #
 # **Limitations.** (1) We use the lowest *asking* price, not transaction prices, and ignore fees and storage. (2) Only 2185 of 4004 retired sets have a price 36 months later, and the missing ones are not random (survivorship bias). (3) Plain p-values ignore the dependence inside themes, which is why we added cluster bootstraps. (4) "Licensed" is a Brickset theme group, so whole themes are classified at once. (5) Train labels for 2017–2019 use prices from 2020–2022, which an investor in early 2020 would not know yet. (6) One country, one horizon.
+
+# %% [markdown]
+# ## References
+#
+# * Brown, M. B., & Forsythe, A. B. (1974). Robust tests for the equality of variances. *JASA*, 69(346), 364–367.
+# * Brunner, E., & Munzel, U. (2000). The nonparametric Behrens–Fisher problem. *Biometrical Journal*, 42(1), 17–25.
+# * Cameron, A. C., & Miller, D. L. (2015). A practitioner's guide to cluster-robust inference. *Journal of Human Resources*, 50(2), 317–372.
+# * Dobrynskaya, V., & Kishilova, J. (2022). LEGO: The toy of smart investors. *Research in International Business and Finance*, 59, 101539.
+# * Hosmer, D. W., Lemeshow, S., & Sturdivant, R. X. (2013). *Applied Logistic Regression* (3rd ed.). Wiley.
+# * Shanaev, S., Shimkus, N., Ghimire, B., & Sharma, S. (2020). Children's toy or grown-ups' gamble? LEGO sets as an alternative investment. *Journal of Risk Finance*, 21(5), 577–620.
+# * Welch, B. L. (1947). The generalization of "Student's" problem when several different population variances are involved. *Biometrika*, 34(1–2), 28–35.
+# * Data: Brickset (brickset.com), Rebrickable (rebrickable.com), Promoklocki.pl, Statistics Poland (stat.gov.pl); Lego_Predict by B. Podgórski and W. Szczepańska (github.com/BartekPodgorski/Lego_Predict).

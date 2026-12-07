@@ -86,8 +86,8 @@ body {{ font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; font-size: 
 .md p {{ margin: 7px 0; }}
 .md ul {{ margin: 6px 0; }}
 .md h1 {{ font-size: 26px; margin: 10px 0 14px; }}
-.md h2 {{ font-size: 21px; margin: 20px 0 8px; }}
-.md h3 {{ font-size: 16px; margin: 14px 0 6px; }}
+.md h2 {{ font-size: 21px; margin: 20px 0 8px; break-after: avoid; page-break-after: avoid; }}
+.md h3 {{ font-size: 16px; margin: 14px 0 6px; break-after: avoid; page-break-after: avoid; }}
 .md blockquote {{ margin: 8px 0; padding: 6px 12px; background: #fff7d6; border-left: 4px solid #f2a900; }}
 .md blockquote p {{ margin: 4px 0; }}
 .md code {{ font-family: monospace; font-size: 12px; background: #f2f2f2; padding: 0 3px; }}
