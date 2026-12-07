@@ -72,7 +72,8 @@ lic, non = d[d.licensed], d[~d.licensed]
 def describe(t):
     return {"n": len(t), "mean g": t.g.mean(), "median g": t.g.median(),
             "sd g": t.g.std(), "skew of ratio": stats.skew(np.exp(t.g)),
-            "skew of g": stats.skew(t.g), "typical growth, %": pct(t.g.mean()),
+            "skew of g": stats.skew(t.g), "excess kurtosis of g": stats.kurtosis(t.g),
+            "typical growth, %": pct(t.g.mean()),
             "share g > 0": (t.g > 0).mean()}
 groups = {"licensed": lic, "non-licensed": non, "all": d}
 pd.DataFrame({name: describe(t) for name, t in groups.items()}).T.round(3)
@@ -80,7 +81,7 @@ pd.DataFrame({name: describe(t) for name, t in groups.items()}).T.round(3)
 # %% [markdown]
 # ## 3. Exploratory analysis
 #
-# The growth ratio has a long right tail (a few sets grew 5 to 10 times, skewness 1.9 and 3.5), while its logarithm is almost symmetric, so from now on we work with $g$. The two groups look surprisingly similar; licensed sets are even a bit behind.
+# The growth ratio has a long right tail (a few sets grew 5 to 10 times, skewness 1.9 and 3.5), while its logarithm is almost symmetric (skewness 0.06 and 0.27) with tails close to normal (excess kurtosis 0.36 and 1.10), so from now on we work with $g$. The two groups look surprisingly similar; licensed sets are even a bit behind.
 
 # %% tags=["hide-input"]
 fig, ax = plt.subplots(1, 2, figsize=(11, 2.3))
@@ -142,7 +143,7 @@ print(f"variance ratio {x.var(ddof=1) / y.var(ddof=1):.2f}, "
       f"Brown-Forsythe W = {W_bf:.2f}, p = {p_bf:.3f}")
 
 # %% [markdown]
-# Shapiro–Wilk rejects normality in both groups, but with 807 and 1195 sets it notices even tiny deviations: $W \approx 0.99$, and the t-test needs normal *means*, which the CLT gives at these sizes. The variances differ (Brown–Forsythe, i.e. Levene's test around the median, $p = 0.023$), so we use **Welch's t-test**:
+# Shapiro–Wilk rejects normality in both groups, but with 807 and 1195 sets it notices even tiny deviations: $W \approx 0.99$, and the t-test needs normal *means*, which the CLT gives at these sizes. The variances differ: the Brown–Forsythe test (a one-way ANOVA F-test on the distances $|g_i - \text{median of its group}|$, $W \sim F_{1,\,n_L + n_N - 2}$ under equal variances) gives $p = 0.023$. So we use **Welch's t-test**:
 #
 # $$T = \frac{\bar g_L - \bar g_N}{\sqrt{s_L^2/n_L + s_N^2/n_N}}, \qquad \nu = \frac{\left(s_L^2/n_L + s_N^2/n_N\right)^2}{\frac{(s_L^2/n_L)^2}{n_L - 1} + \frac{(s_N^2/n_N)^2}{n_N - 1}}$$
 #
@@ -164,7 +165,7 @@ print(f"difference {diff:.4f}, i.e. {pct(diff):.1f}%, "
 # %% [markdown]
 # $T = -2.09$ is far below the critical value 1.646, so **we cannot reject $H_0$** ($p = 0.98$). The p-value is close to 1, not to 0.05, because the difference goes the other way: a typical licensed set grew 4.5% *less* (95% CI −8.5% to −0.3%).
 #
-# As a check that does not need normality we use the **Mann–Whitney** test, $U_L = R_L - n_L(n_L+1)/2$, where $R_L$ is the sum of ranks of licensed sets in the joint sample and $E[U_L] = n_L n_N / 2$ under $H_0$. Since the spreads differ, we also run **Brunner–Munzel**, the rank analogue of Welch.
+# As a check that does not need normality we use the **Mann–Whitney** test of $H_0: P(g_L > g_N) = \frac{1}{2}$ against $H_1: P(g_L > g_N) > \frac{1}{2}$. Its statistic is $U_L = R_L - n_L(n_L+1)/2$, where $R_L$ is the sum of ranks of licensed sets in the joint sample; under $H_0$, $E[U_L] = n_L n_N / 2$, $\text{Var}(U_L) = n_L n_N (N+1)/12$, the standardized $U_L$ is approximately $N(0,1)$, and we reject if $Z \geq z_{0.95} = 1.645$. Since the spreads differ, we also run **Brunner–Munzel**, the rank analogue of Welch.
 
 # %%
 ranks = stats.rankdata(np.r_[x, y])
@@ -193,6 +194,8 @@ for _ in range(2000):
     if L.any() and (~L).any():
         boot.append(g_all[ii][L].mean() - g_all[ii][~L].mean())
 se_cl = np.std(boot, ddof=1)
+n_sw = (d.theme == "Star Wars").sum()
+print(f"{len(themes)} themes; Star Wars: {n_sw} of {lic_all.sum()} licensed sets")
 print(f"SE: independent sets {se:.4f}, whole themes {se_cl:.4f}, "
       f"design effect {(se_cl / se) ** 2:.1f}")
 lo, hi = pct(diff - 1.96 * se_cl), pct(diff + 1.96 * se_cl)
@@ -248,7 +251,7 @@ print("VIF of ln price, ln pieces:", vif(["ln_price", "ln_pieces"])[:2].round(1)
 # %% [markdown]
 # ### 6.2. Logistic regression
 #
-# The outcome is 0/1, so we use a logistic regression. $\beta$ is found by maximum likelihood with Newton's method, $\beta \leftarrow \beta + (X^T W X)^{-1} X^T (y - p)$, $W = \mathrm{diag}(p_i(1-p_i))$, and checked against scikit-learn; standard errors come from $(X^T W X)^{-1}$. The likelihood-ratio statistic $LR = 2(\ell - \ell_0)$ is approximately $\chi^2_k$ under $H_0$.
+# The outcome is 0/1, so we use a logistic regression. $\beta$ is found by maximum likelihood with Newton's method, $\beta \leftarrow \beta + (X^T W X)^{-1} X^T (y - p)$, $W = \mathrm{diag}(p_i(1-p_i))$, and checked against scikit-learn; standard errors come from $(X^T W X)^{-1}$. The likelihood-ratio statistic $LR = 2(\ell - \ell_0)$ is approximately $\chi^2_k$ under $H_0$; we reject if $LR > \chi^2_{k,\,0.95}$.
 
 # %%
 X = design(d, ["ln_ppp", "ln_pieces"]); X.insert(0, "const", 1.0)
@@ -294,7 +297,7 @@ pd.DataFrame([[TP, FP], [FN, TN]], ["model: buy", "model: not buy"], ["top", "no
 #
 # $$Z = \frac{\hat p_1 - \hat p_2}{\sqrt{\hat p (1-\hat p)\left(\frac{1}{n_1} + \frac{1}{n_2}\right)}} \approx N(0,1) \;\; \text{under}\; H_0, \qquad \hat p = \frac{TP + FN}{n}$$
 #
-# The $\chi^2$ test of independence for the same 2×2 table is its two-sided version ($\chi^2 = Z^2$), and an exact binomial test compares the precision with the base rate.
+# We reject $H_0$ if $Z > z_{0.95} = 1.645$. The $\chi^2$ test of independence for the same 2×2 table is its two-sided version ($\chi^2 = Z^2$), and an exact binomial test compares the precision with the base rate.
 
 # %%
 n_buy, n_not = TP + FP, FN + TN
