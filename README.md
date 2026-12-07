@@ -1,25 +1,69 @@
-Hello Lego scientists ;)
+# The LEGO Investment Paradox
 
-Here is a bunch of inrotmation which can be useful for us during using these scipts.
+Командне дослідження того, як змінюються ціни наборів LEGO після зняття з продажу та як зміна ціни пов’язана з характеристиками набору. Зафіксований зріз від **28 листопада 2026 року** містить **25 032 набори або варіанти** в каталозі та **244 835 спостережень місячних мінімумів**. Для **2 185 наборів** доступний розрахунок реального приросту ціни через 36 місяців. [Відкрити зріз](data/snapshots/2026-11-28/README.md)
 
-1. Brikcset login.
-   For using Brikset API you need to create free account and generate api token here:
-     https://brickset.com/tools/webservices/requestkey
-   Then update the variables in file "brickset_download.py" with your data:
-     apiKey = ''
-     username = ''
-     password = ''
-   Also useful can be the documentation about queries in Brickset:
-     https://brickset.com/tools/webservices/requestkey
-2. The order of running files to get similar files like ours:
-  2.1. brickset_download.py
-  2.2. status_download.py
-  2.3. links_download.py
-  2.4. retail_price_poland_add.py
-  2.5. history_price_add.py
-  2.6. data_processing.py
-3. Remember you can modify parameters in code like for example range of history prices (in default it is from 06.2018 to 06.2023)
+## За що відповідають папки
 
-If you have any questions please write emails to:
-bartosz.tomasz.podgorski@gmail.com
-wiktoria.szczepanska.wsz@gmail.com
+| Папка | Що в ній | Коли відкривати |
+| --- | --- | --- |
+| [`data/`](data/README.md) | Вхідні дані, датовані зрізи та локальні робочі файли. | Початкова точка для пошуку таблиць. |
+| [`data/original/`](data/original/) | Оригінальні Excel-файли авторів `Lego_Predict` із каталогом Brickset, статусами, посиланнями, архівом цін і фінальною таблицею. | Для звірки з першоджерелом або відтворення старої обробки. |
+| [`data/snapshots/2026-11-28/`](data/snapshots/2026-11-28/) | Готовий каталог, окремі цінові ряди, індекс інфляції, 36-місячні вибірки, покриття та `manifest.json`. | Основне джерело даних для гіпотез і графіків. Код аналізу має посилатися на конкретний датований зріз. |
+| `data/work/` | Тимчасові таблиці, кеші, пробні збірки та локальні результати. Git ігнорує цю папку. | Для запусків, які генерують файли. Папка з’явиться локально після створення або запуску відповідного скрипта. |
+| [`research/`](research/README.md) | Початкові ноутбуки [H1](research/h1/README.md) і [H2](research/h2/README.md), відкалібрований аналіз та перевірка відтворюваності. | Для запуску аналізу, перевірки цифр і підготовки матеріалів до захисту. |
+| [`update_2026/`](update_2026/README.md) | Скрипти отримання, побудови й перевірки датасету, Python-залежності та методологія. | Для аудиту або підготовки нового зрізу. |
+| [`legacy/`](legacy/README.md) | Оригінальний код авторів і вказівки до запуску. Вхідні Excel-файли для цих скриптів лежать у `data/original/`. | Для відтворення роботи авторів у локальній копії даних. |
+
+У `update_2026/` скрипт `collect_promoklocki_history.py` збирає публічну історію цін, `build_research_dataset.py` будує таблиці із заданих входів, а `validate_research_dataset.py` перевіряє вже готовий зріз. Окремі прототипи `promoklocki_update.py`, `bricklink_prices.py` та `merge_2026.py` пишуть у `data/work/prototypes/`. Старий шлях `update_2026/data/2026-11-28/` містить посилання на нинішнє розташування зрізу. [Скрипти та команди](update_2026/README.md)
+
+## Який файл взяти для аналізу
+
+Усі файли в таблиці нижче лежать у [папці зрізу](data/snapshots/2026-11-28/). Pandas читає `.csv.gz` напряму.
+
+| Що потрібно | Файл | Що означає рядок |
+| --- | --- | --- |
+| Тема, деталі, мініфігурки, рік випуску та інші характеристики | [`set_catalog.csv.gz`](data/snapshots/2026-11-28/set_catalog.csv.gz) | Один набір або варіант за `set_id`. |
+| Цінова динаміка | [`promoklocki_current_monthly_min.csv.gz`](data/snapshots/2026-11-28/promoklocki_current_monthly_min.csv.gz) | Набір і місяць. Для графіків спостережених пропозицій відбирайте `observation_status == "observed"`. |
+| Архівні ціни для порівняння з оригінальною методикою | [`promoklocki_monthly_history.csv.gz`](data/snapshots/2026-11-28/promoklocki_monthly_history.csv.gz) | Посилання джерела й місяць. Для зіставлених записів є `set_id`. Показник ряду — місячний максимум. |
+| 36-місячна зміна ціни з поправкою на інфляцію | [`analysis_3y_current_provisional.csv.gz`](data/snapshots/2026-11-28/analysis_3y_current_provisional.csv.gz) | Один придатний набір. `real_growth_pct` — реальний приріст у відсотках, `real_log_growth_3y` — відповідний логарифмічний приріст. |
+| Відбір вибірки та причини пропусків | [`analysis_3y_current_candidates.csv.gz`](data/snapshots/2026-11-28/analysis_3y_current_candidates.csv.gz) | Один із 4 004 кандидатів. Поле `outcome_status` показує результат відбору. |
+| Покриття, інфляція й походження входів | [`analysis_3y_coverage_by_year.csv`](data/snapshots/2026-11-28/analysis_3y_coverage_by_year.csv), [`poland_cpi.csv`](data/snapshots/2026-11-28/poland_cpi.csv), [`manifest.json`](data/snapshots/2026-11-28/manifest.json) | Відповідно рік зняття, місяць індексу або зведені відомості про весь зріз. |
+
+### Як правильно читати ціни
+
+- Місячні максимуми оригінального архіву та місячні мінімуми Promoklocki — різні показники в окремих таблицях. Тижневі точки доступні для окремого аналізу.
+- Ціни Promoklocki — пропозиції в PLN. Реальний приріст розрахований від архівної польської каталогової ціни з поправкою на інфляцію.
+- `retirement_date_proxy` — наближення дати зняття з продажу за останньою доступністю в Brickset. Для 2023 року ці дати в архіві закінчуються 28 травня. Найпізніший придатний місяць для 36-місячного розрахунку — **травень 2026 року**. Листопадові цінові спостереження 2026 року охоплюють частину місяця.
+- `set_id` читайте як текст, щоб зберегти номер набору й суфікс варіанта. Пропуски перевіряйте за `outcome_status` або `observation_status` залежно від таблиці.
+
+[Формули, походження даних і повний опис таблиць](update_2026/RESEARCH_DATASET.md)
+
+## Перший запуск
+
+Для першого запуску потрібні Git і Python 3.11 або новіший. Якщо репозиторій уже клоновано, виконуйте команди після `cd Lego_Predict` із його кореня.
+
+```bash
+git clone https://github.com/stashnid/Lego_Predict.git
+cd Lego_Predict
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r research/requirements.txt
+python -m research.calibration.check_project
+```
+
+У Windows PowerShell створіть середовище командою `py -m venv .venv` і активуйте його через `.\.venv\Scripts\Activate.ps1`. Повний запуск перевіряє сирі джерела й таблиці зрізу, відтворює початкові ноутбуки, запускає відкалібрований аналіз і зберігає підсумки в `data/work/project_verification/`. Для запуску достатньо файлів репозиторію. [Методика та результати перевірки](research/calibration/VERIFICATION.md)
+
+Щоб також перебудувати всі таблиці із сирих входів, завантажте [ZIP-реліз](https://github.com/stashnid/Lego_Predict/releases/tag/dataset-2026-11-28) і передайте шлях до архіву.
+
+```bash
+python -m research.calibration.check_project --release-zip /path/to/LEGO_Dataset_2026-11-28.zip
+```
+
+## Як додати перевірку гіпотези
+
+1. Оновіть `main` і створіть окрему Git-гілку для своєї задачі.
+2. Створіть папку в `research/`, наприклад `research/h1/`. Додайте аналіз у `.py` або `.ipynb` та короткий `README.md` з гіпотезою, одиницею спостереження, критеріями відбору, методом і командою запуску.
+3. У коді явно вкажіть дату зрізу й назву таблиці. Запишіть кількість рядків до й після фільтрації. Збережіть потрібні команді графіки й підсумки разом з аналізом, а великі проміжні вивантаження складайте в `data/work/`.
+4. Відкрийте pull request у `main`. У повідомленні вкажіть зріз, шлях до аналізу та команду, якою інший учасник може відтворити результат.
+
+[Приклад завантаження таблиць у Python](research/README.md) · [Початковий план підготовки датасету](update_2026/PLAN.md)
