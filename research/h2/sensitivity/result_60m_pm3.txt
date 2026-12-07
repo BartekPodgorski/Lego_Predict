@@ -1,0 +1,30 @@
+=== Горизонт 60 міс., вікно ±3; останній місяць цін: 2026-10
+  кандидати, знято 2015–2023: 4004
+  після фільтрів H1: 2213
+  є ціна через 60 міс. (±3) і CPI: 1718
+  наборів за роком зняття: {2015: 35, 2016: 191, 2017: 272, 2018: 278, 2019: 284, 2020: 302, 2021: 330, 2022: 26}
+  train 1060 (топ 25.1%), test 658 (топ 25.2%); роки test: [np.int64(2020), np.int64(2021), np.int64(2022)]
+  межа топу (реальний приріст): {2015: '+112%', 2016: '+153%', 2017: '+102%', 2018: '+132%', 2019: '+86%', 2020: '+78%', 2021: '+74%', 2022: '+56%'}
+  Small_groups: ['Art and crafts', 'Basic', 'Constraction', 'Historical']; база: Modern day
+  logit зійшовся: True; LR = 98.1, df = 14, p = 1.09e-14; псевдо-R² = 0.082
+  коефіцієнти (OR, p):
+                          OR      p
+ln_rrp                 0.546  0.000
+pieces_100             1.026  0.387
+minifigs_filled        0.947  0.220
+grp: Action/Adventure  2.950  0.000
+grp: Junior            1.225  0.662
+grp: Licensed          2.588  0.000
+grp: Miscellaneous     0.561  0.232
+grp: Model making      1.156  0.711
+grp: Pre-school        2.839  0.005
+grp: Small_groups      3.995  0.001
+grp: Technical         1.758  0.239
+ch: LEGO exclusive     4.908  0.000
+ch: Not specified      1.029  0.947
+ch: Retail - limited   3.040  0.000
+  train: TP 29, FP 19, FN 237, TN 775 | accuracy 75.8% vs «завжди ні» 74.9% | precision 60.4% vs 25.1% | recall 10.9%
+  test: TP 20, FP 39, FN 146, TN 453 | accuracy 71.9% vs «завжди ні» 74.8% | precision 33.9% vs 25.2% | recall 12.0%
+  мін. очікувана частота 14.88 -> сценарій C
+  χ² = 2.583, p = 0.108 | z = 1.607, p = 0.054 | Z² - χ² = -4.4e-16
+  порад «купуй» за темою: {'Dots': {'size': 14, 'sum': 5}, 'BrickHeadz': {'size': 11, 'sum': 2}, 'Xtra': {'size': 8, 'sum': 5}, 'Art': {'size': 4, 'sum': 0}, 'Brick Sketches': {'size': 2, 'sum': 0}, 'Creator': {'size': 2, 'sum': 1}}
