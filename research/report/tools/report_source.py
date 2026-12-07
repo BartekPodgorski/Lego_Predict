@@ -355,7 +355,7 @@ plt.tight_layout(); plt.show()
 # **Limitations.** (1) We use the lowest *asking* price, not transaction prices, and ignore fees and storage. (2) Only 2185 of 4004 retired sets have a price 36 months later, and the missing ones are not random (survivorship bias). (3) Plain p-values ignore the dependence inside themes, which is why we added cluster bootstraps. (4) "Licensed" is a Brickset theme group, so whole themes are classified at once. (5) Train labels for 2017–2019 use prices from 2020–2022, which an investor in early 2020 would not know yet. (6) One country, one horizon.
 
 # %% [markdown]
-# ## References
+# ## Appendix. References
 #
 # * Brown, M. B., & Forsythe, A. B. (1974). Robust tests for the equality of variances. *JASA*, 69(346), 364–367.
 # * Brunner, E., & Munzel, U. (2000). The nonparametric Behrens–Fisher problem. *Biometrical Journal*, 42(1), 17–25.
